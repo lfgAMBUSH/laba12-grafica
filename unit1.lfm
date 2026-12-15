@@ -1,0 +1,141 @@
+object Form1: TForm1
+  Left = 250
+  Height = 680
+  Top = 150
+  Width = 900
+  Caption = ''
+  ClientHeight = 680
+  ClientWidth = 900
+  Position = poScreenCenter
+  OnCreate = FormCreate
+  object ComboBox1: TComboBox
+    Left = 12
+    Height = 28
+    Top = 12
+    Width = 210
+    Style = csDropDownList
+    Items.Strings = (
+      'Квадратичная Безье'
+      'Кривая Чайкина'
+      'Поверхность Безье'
+    )
+    ItemIndex = 0
+    OnChange = ComboBox1Change
+    TabOrder = 0
+  end
+  object Button1: TButton
+    Left = 235
+    Height = 28
+    Top = 12
+    Width = 110
+    Caption = 'Построить'
+    OnClick = Button1Click
+    TabOrder = 1
+  end
+  object Button2: TButton
+    Left = 354
+    Height = 28
+    Top = 12
+    Width = 90
+    Caption = 'Шаг'
+    OnClick = Button2Click
+    TabOrder = 2
+  end
+  object Button3: TButton
+    Left = 453
+    Height = 28
+    Top = 12
+    Width = 100
+    Caption = 'Очистить'
+    OnClick = Button3Click
+    TabOrder = 3
+  end
+  object Label1: TLabel
+    Left = 12
+    Top = 57
+    Caption = 't:'
+  end
+  object Edit1: TEdit
+    Left = 28
+    Height = 27
+    Top = 49
+    Width = 60
+    Text = '0,5'
+    TabOrder = 4
+  end
+  object Label2: TLabel
+    Left = 99
+    Top = 57
+    Caption = 'Разбиений:'
+  end
+  object Edit2: TEdit
+    Left = 181
+    Height = 27
+    Top = 49
+    Width = 46
+    Text = '4'
+    TabOrder = 5
+  end
+  object Label3: TLabel
+    Left = 242
+    Top = 57
+    Caption = 'Строк:'
+  end
+  object Edit3: TEdit
+    Left = 294
+    Height = 27
+    Top = 49
+    Width = 45
+    Text = '4'
+    TabOrder = 6
+  end
+  object Label4: TLabel
+    Left = 354
+    Top = 57
+    Caption = 'Столбцов:'
+  end
+  object Edit4: TEdit
+    Left = 435
+    Height = 27
+    Top = 49
+    Width = 45
+    Text = '4'
+    TabOrder = 7
+  end
+  object CheckBox1: TCheckBox
+    Left = 500
+    Height = 24
+    Top = 49
+    Width = 170
+    Caption = 'Исходные точки'
+    Checked = True
+    State = cbChecked
+    OnChange = CheckBox1Change
+    TabOrder = 8
+  end
+  object CheckBox2: TCheckBox
+    Left = 682
+    Height = 24
+    Top = 49
+    Width = 194
+    Caption = 'Уточнённые точки'
+    Checked = True
+    State = cbChecked
+    OnChange = CheckBox1Change
+    TabOrder = 9
+  end
+  object Label5: TLabel
+    Left = 12
+    Top = 85
+    Caption = 'Для кривых добавляйте точки щелчками. Для поверхности щелчок по точке меняет высоту Z.'
+  end
+  object Image1: TImage
+    Left = 12
+    Height = 562
+    Top = 106
+    Width = 876
+    Stretch = False
+    Proportional = False
+    OnMouseDown = Image1MouseDown
+  end
+end
