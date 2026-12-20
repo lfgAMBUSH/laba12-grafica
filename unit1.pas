@@ -26,6 +26,8 @@ type
   Button1:TButton;
   Button2:TButton;
   Button3:TButton;
+  Button4:TButton;
+  SaveDialog1:TSaveDialog;
   ComboBox1:TComboBox;
   CheckBox1:TCheckBox;
   CheckBox2:TCheckBox;
@@ -43,6 +45,7 @@ type
   procedure Button1Click(Sender:TObject);
   procedure Button2Click(Sender:TObject);
   procedure Button3Click(Sender:TObject);
+  procedure Button4Click(Sender:TObject);
   procedure ComboBox1Change(Sender:TObject);
   procedure CheckBox1Change(Sender:TObject);
   procedure Image1MouseDown(Sender:TObject; Button:TMouseButton;
@@ -67,6 +70,13 @@ var Form1:TForm1;
 implementation
 
 {$R *.lfm}
+
+
+function ObjNum(value:double):string;
+begin
+ Result:=StringReplace(FloatToStrF(value,ffFixed,14,6),
+   DefaultFormatSettings.DecimalSeparator,'.',[rfReplaceAll]);
+end;
 
 function Mix(const p,q:TFloatPoint; t:Double):TFloatPoint;
 begin
@@ -416,6 +426,93 @@ begin
   level:=0;
  end;
  DrawAll;
+end;
+
+procedure TForm1.Button4Click(Sender:TObject);
+var f:TStringList;
+ p:TFloatArray;
+ a,b,c,cur:TFloatPoint;
+ nextPoints:TFloatArray;
+ v:TFloatPoint3;
+ i,j,n,k,index,steps,total:integer;
+ t:double;
+ lineText:string;
+begin
+ if ComboBox1.ItemIndex=2 then begin
+  if Length(grid)=0 then MakeGrid;
+ end else if ComboBox1.ItemIndex=0 then begin
+  if (Length(pts)<3) or ((Length(pts)-1) mod 2<>0) then begin
+   ShowMessage('Для Безье нужно 3, 5, 7... точек.');
+   Exit;
+  end;
+ end else if Length(pts)<2 then begin
+  ShowMessage('Добавьте хотя бы две точки.');
+  Exit;
+ end;
+ if not SaveDialog1.Execute then Exit;
+ f:=TStringList.Create;
+ try
+  f.Add('# OBJ');
+  if ComboBox1.ItemIndex=2 then begin
+   f.Add('o BezierSurface');
+   steps:=Max(8,level*2);
+   for j:=0 to steps do
+    for i:=0 to steps do begin
+     v:=SurfacePoint(SurfaceT(i,steps),SurfaceT(j,steps));
+     f.Add('v '+ObjNum(v.x)+' '+ObjNum(v.y)+' '+ObjNum(v.z));
+    end;
+   for j:=0 to steps-1 do
+    for i:=0 to steps-1 do begin
+     index:=j*(steps+1)+i+1;
+     f.Add('f '+IntToStr(index)+' '+IntToStr(index+1)+' '+
+      IntToStr(index+steps+2)+' '+IntToStr(index+steps+1));
+    end;
+  end else begin
+   if ComboBox1.ItemIndex=0 then begin
+    f.Add('o BezierCurve');
+    n:=(Length(pts)-1) div 2;
+    total:=n*40+1;
+    for i:=0 to n-1 do begin
+     a:=pts[2*i]; b:=pts[2*i+1]; c:=pts[2*i+2];
+     for j:=0 to 39 do begin
+      t:=j/40;
+      cur.x:=Sqr(1-t)*a.x+2*t*(1-t)*b.x+Sqr(t)*c.x;
+      cur.y:=Sqr(1-t)*a.y+2*t*(1-t)*b.y+Sqr(t)*c.y;
+      f.Add('v '+ObjNum((cur.x-Image1.Width/2)/100)+' '+
+       ObjNum((Image1.Height/2-cur.y)/100)+' 0');
+     end;
+    end;
+    cur:=pts[High(pts)];
+    f.Add('v '+ObjNum((cur.x-Image1.Width/2)/100)+' '+
+     ObjNum((Image1.Height/2-cur.y)/100)+' 0');
+   end else begin
+    f.Add('o ChaikinCurve');
+    SetLength(p,Length(pts));
+    for i:=0 to High(pts) do p[i]:=pts[i];
+    for k:=1 to level do begin
+     n:=Length(p);
+     SetLength(nextPoints,2*n);
+     nextPoints[0]:=p[0];
+     for i:=0 to n-2 do begin
+      nextPoints[2*i+1]:=Mix(p[i],p[i+1],0.25);
+      nextPoints[2*i+2]:=Mix(p[i],p[i+1],0.75);
+     end;
+     nextPoints[2*n-1]:=p[n-1];
+     p:=nextPoints;
+    end;
+    total:=Length(p);
+    for i:=0 to High(p) do
+     f.Add('v '+ObjNum((p[i].x-Image1.Width/2)/100)+' '+
+      ObjNum((Image1.Height/2-p[i].y)/100)+' 0');
+   end;
+   lineText:='l';
+   for i:=1 to total do lineText:=lineText+' '+IntToStr(i);
+   f.Add(lineText);
+  end;
+  f.SaveToFile(ChangeFileExt(SaveDialog1.FileName,'.obj'));
+ finally
+  f.Free;
+ end;
 end;
 
 end.

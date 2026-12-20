@@ -1,1 +1,0 @@
-# laba12-grafica
